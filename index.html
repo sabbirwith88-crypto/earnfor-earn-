@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Earn For Earn - Earn Money Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #f8f9fc 0%, #ffffff 100%);
+            color: #1a1a2e;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* Large Text Styles */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 2.5rem 0 1.2rem 0;
+            color: #1a1a2e;
+            border-left: 6px solid #667eea;
+            padding-left: 20px;
+        }
+
+        h3 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 1rem 0;
+            color: #2d2d44;
+        }
+
+        p, li, .text {
+            font-size: 1.1rem;
+            color: #555577;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 30px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: none;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') repeat-x bottom;
+            background-size: cover;
+            opacity: 0.15;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 3.8rem;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: rgba(255,255,255,0.95);
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(102,126,234,0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(102,126,234,0.12);
+            border-color: rgba(102,126,234,0.3);
+        }
+
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        /* Icon Boxes */
+        .icon-box {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(102,126,234,0.3);
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        td {
+            color: #555577;
+            font-size: 1rem;
+        }
+
+        tr:hover td {
+            background-color: #f8f9ff;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: linear-gradient(135deg, #fff5e6, #ffe8d6);
+            border-left: 6px solid #ff6b6b;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .warning-box i {
+            color: #ff6b6b;
+            font-size: 2rem;
+        }
+
+        /* Success Box */
+        .success-box {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-left: 6px solid #4caf50;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 25px 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .success-box i {
+            color: #4caf50;
+            font-size: 2rem;
+        }
+
+        /* Rules List */
+        .rules-list {
+            list-style: none;
+        }
+
+        .rules-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid #eef2f7;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .rules-list li i {
+            width: 32px;
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        /* Game Cards */
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #eef2f7;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(102,126,234,0.15);
+            border-color: #667eea;
+        }
+
+        .game-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .game-reward {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 60px 20px 40px;
+            text-align: center;
+            margin-top: 60px;
+            color: #aaaacc;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            margin: 0 18px;
+            font-size: 1rem;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .badge-green {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-purple {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-orange {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-blue {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #667eea;
+        }
+
+        .stat-loading {
+            font-size: 1.2rem;
+            color: #aaa;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Feature List */
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .feature-item i {
+            width: 35px;
+            height: 35px;
+            background: #f0f2ff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        /* Statistics Section at Bottom */
+        .stats-bottom-section {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #eef2f7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                font-size: 16px;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+            h2 {
+                font-size: 1.8rem;
+            }
+            h3 {
+                font-size: 1.4rem;
+            }
+            .container {
+                padding: 15px;
+            }
+            .card {
+                padding: 20px;
+            }
+            th, td {
+                padding: 12px;
+                font-size: 0.85rem;
+            }
+            .warning-box, .success-box {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <h1>Earn For Earn</h1>
+        <p class="subtitle">Earn Real USD by Completing Simple Tasks, Playing Games & Referring Friends</p>
+    </div>
+
+    <div class="container">
+        
+        <!-- How It Works Section -->
+        <h2><i class="fas fa-cogs"></i> How It Works</h2>
+        <div class="grid-3">
+            <div class="card icon-box">
+                <div class="icon-circle"><i class="fas fa-user-plus"></i></div>
+                <h3>1. Sign Up Free</h3>
+                <p>Create your free account with email and password. Use a referral code to get an instant $0.10 bonus!</p>
+            </div>
+            <div class="card icon-box">
+                <div class="icon-circle"><i class="fas fa-tasks"></i></div>
+                <h3>2. Complete Tasks</h3>
+                <p>Watch ads, play games, and complete daily tasks to earn USD directly in your wallet. 4 decimal precision!</p>
+            </div>
+            <div class="card icon-box">
+                <div class="icon-circle"><i class="fas fa-money-bill-wave"></i></div>
+                <h3>3. Withdraw Earnings</h3>
+                <p>Reach $2.00 minimum balance, get 3 referrals, and withdraw to your Binance account every month (3rd-9th).</p>
+            </div>
+        </div>
+
+        <!-- Ways to Earn Section -->
+        <h2><i class="fas fa-dollar-sign"></i> Ways to Earn Money</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Task Type</th><th>Description</th><th>Reward</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="badge badge-purple">💰 General Tasks</span></td><td>Watch rewarded ads, interstitial ads, Adexora ads, or complete 4-step unlock (65 seconds required)</td><td><strong>$0.0008 – $0.002</strong> per task</td></tr>
+                    <tr><td><span class="badge badge-green">🎮 Game Tasks</span></td><td>Play Telegram games (Green Road, Lunch The Ball, Zombie Road, Brick Ball, etc.) and submit verification code</td><td><strong>$0.01 – $0.053</strong> per game</td></tr>
+                    <tr><td><span class="badge badge-orange">👥 Referral Program</span></td><td>Invite friends using your unique referral code - both you and your friend get bonus!</td><td><strong>$0.10</strong> per referral</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Game Tasks Section -->
+        <h2><i class="fas fa-gamepad"></i> Game Tasks (Updated Rewards)</h2>
+        <div class="grid-4">
+            <div class="game-card"><div class="game-icon"><i class="fas fa-car"></i></div><h3>Green Road</h3><p>Complete 20 levels</p><div class="game-reward">$0.053</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-basketball-ball"></i></div><h3>Lunch The Ball</h3><p>Complete Level 18</p><div class="game-reward">$0.050</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-puzzle-piece"></i></div><h3>All Sort Puzzle</h3><p>Complete Level 20</p><div class="game-reward">$0.053</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-cubes"></i></div><h3>Block Blast</h3><p>Complete Level 20</p><div class="game-reward">$0.053</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-robot"></i></div><h3>SOS Game</h3><p>Beat AI on Hard mode</p><div class="game-reward">$0.010</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-skull"></i></div><h3>Zombie Road</h3><p>Achieve 20,000 score</p><div class="game-reward">$0.053</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-cube"></i></div><h3>Brick Ball</h3><p>Complete 20 levels</p><div class="game-reward">$0.053</div></div>
+            <div class="game-card"><div class="game-icon"><i class="fas fa-chart-line"></i></div><h3>More Games</h3><p>New games added weekly!</p><div class="game-reward">Coming Soon</div></div>
+        </div>
+
+        <!-- Warning Box -->
+        <div class="warning-box">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div><strong>⚠️ WARNING:</strong> Fake verification codes will result in a <strong>PERMANENT BAN</strong>. No cheating allowed! All submissions are verified by admin.</div>
+        </div>
+
+        <!-- Success Box -->
+        <div class="success-box">
+            <i class="fas fa-check-circle"></i>
+            <div><strong>✅ LEGIT PLATFORM:</strong> Thousands of users have already withdrawn their earnings. Payments are processed every month between 3rd-9th via Binance.</div>
+        </div>
+
+        <!-- General Tasks Section -->
+        <h2><i class="fas fa-calendar-day"></i> General Tasks (Daily Limits)</h2>
+        <div class="card">
+            <div class="feature-list">
+                <div class="feature-item"><i class="fas fa-check-circle"></i> <span>Each task can be completed <strong>20 times per day</strong></span></div>
+                <div class="feature-item"><i class="fas fa-check-circle"></i> <span><strong>Total daily limit:</strong> 200 completions (across all 10 tasks)</span></div>
+                <div class="feature-item"><i class="fas fa-check-circle"></i> <span>Tasks include: Watching rewarded ads, interstitial ads, Adexora ads</span></div>
+                <div class="feature-item"><i class="fas fa-check-circle"></i> <span>Special tasks: 4-step sequential unlock (requires 65 seconds - pays $0.002)</span></div>
+                <div class="feature-item"><i class="fas fa-check-circle"></i> <span>Limit resets every 24 hours automatically</span></div>
+            </div>
+        </div>
+
+        <!-- Withdrawal Info -->
+        <h2><i class="fas fa-wallet"></i> Withdrawal Information</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3><i class="fas fa-info-circle"></i> Requirements</h3>
+                <div class="feature-list">
+                    <div class="feature-item"><i class="fas fa-dollar-sign"></i> <span>Minimum Balance: <strong>$2.0000</strong></span></div>
+                    <div class="feature-item"><i class="fas fa-user-friends"></i> <span>Minimum Referrals: <strong>3 active referrals</strong></span></div>
+                    <div class="feature-item"><i class="fas fa-calendar-alt"></i> <span>Payment Window: <strong>3rd – 9th of every month</strong></span></div>
+                    <div class="feature-item"><i class="fas fa-history"></i> <span>Withdrawal Limit: <strong>Once per month</strong></span></div>
+                </div>
+            </div>
+            <div class="card">
+                <h3><i class="fab fa-bitcoin"></i> Payment Method</h3>
+                <div class="feature-list">
+                    <div class="feature-item"><i class="fab fa-binance"></i> <span><strong>Binance</strong> (Email or UID)</span></div>
+                    <div class="feature-item"><i class="fas fa-clock"></i> <span>Processing Time: <strong>Within 7 days during payment window</strong></span></div>
+                    <div class="feature-item"><i class="fas fa-envelope"></i> <span>Confirmation email sent after withdrawal request</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Important Rules -->
+        <h2><i class="fas fa-gavel"></i> Important Rules & Guidelines</h2>
+        <ul class="rules-list card">
+            <li><i class="fas fa-ban"></i> <strong>No Cheating:</strong> Using automated tools, bots, or fake codes will result in permanent ban with no appeal.</li>
+            <li><i class="fas fa-user-check"></i> <strong>Age Requirement:</strong> You must be at least 18 years old to register and withdraw funds.</li>
+            <li><i class="fas fa-calendar-alt"></i> <strong>Monthly Withdrawals Only:</strong> You can withdraw only once per month during the 3rd-9th payment period.</li>
+            <li><i class="fas fa-id-card"></i> <strong>One Account Per Person:</strong> Multiple accounts will be detected and permanently banned.</li>
+            <li><i class="fas fa-shield-alt"></i> <strong>No VPN or Proxy:</strong> Using VPN or fake location information is strictly prohibited.</li>
+            <li><i class="fas fa-clock"></i> <strong>Fair Use Policy:</strong> Complete tasks honestly. Any suspicious activity will be investigated.</li>
+        </ul>
+
+        <!-- Support Section -->
+        <h2><i class="fas fa-headset"></i> Support & Contact</h2>
+        <div class="grid-2">
+            <div class="card">
+                <i class="fab fa-telegram" style="font-size: 2.5rem; color: #0088cc;"></i>
+                <h3>Telegram Support</h3>
+                <p>Join our Telegram channel for instant support and updates</p>
+                <p><strong>@earnforearnsuportteam</strong></p>
+            </div>
+            <div class="card">
+                <i class="fas fa-envelope" style="font-size: 2.5rem; color: #ea4335;"></i>
+                <h3>Email Support</h3>
+                <p>Send us an email for any questions or issues</p>
+                <p><strong>earnforearnsuportteam@gmail.com</strong></p>
+            </div>
+        </div>
+
+        <!-- Business Inquiries -->
+        <div class="card" style="text-align: center; background: linear-gradient(135deg, #f8f9ff, #ffffff);">
+            <i class="fas fa-briefcase" style="font-size: 2.5rem; color: #ff9800;"></i>
+            <h3>Business Inquiries & Partnerships</h3>
+            <p>For sponsorships, advertising, and partnership opportunities:</p>
+            <p><strong style="font-size: 1.2rem; color: #667eea;">earnforearnbusinessteam@gmail.com</strong></p>
+        </div>
+
+        <!-- FAQ Section -->
+        <h2><i class="fas fa-question-circle"></i> Frequently Asked Questions</h2>
+        <div class="grid-2">
+            <div class="card"><h3><i class="fas fa-clock"></i> When do I get paid?</h3><p>Payments are processed between the 3rd and 9th of every month. Make sure you submit your withdrawal request during this window.</p></div>
+            <div class="card"><h3><i class="fas fa-dollar-sign"></i> What is the minimum withdrawal?</h3><p>Minimum withdrawal amount is $2.0000. You also need at least 3 referrals to withdraw.</p></div>
+            <div class="card"><h3><i class="fas fa-shield-alt"></i> Is this platform legit?</h3><p>Yes! Thousands of users have successfully withdrawn their earnings. We have strict anti-cheat measures to ensure fair play.</p></div>
+            <div class="card"><h3><i class="fas fa-mobile-alt"></i> Can I use this on mobile?</h3><p>Yes! The platform is fully mobile-responsive and works great on all smartphones and tablets.</p></div>
+        </div>
+
+        <!-- Summary -->
+        <h2><i class="fas fa-info-circle"></i> Summary</h2>
+        <div class="card">
+            <p><strong>Earn For Earn</strong> is a legitimate micro-earning platform where users from around the world complete small tasks, play games, and refer friends to earn real USD. Withdrawals are processed monthly via Binance, and the app enforces strict anti-cheat rules to ensure a fair environment for everyone. Start earning today - it's free to join!</p>
+        </div>
+
+        <!-- Platform Statistics Section at Bottom -->
+        <div class="stats-bottom-section">
+            <h2><i class="fas fa-chart-line"></i> Platform Statistics</h2>
+            <div class="grid-3">
+                <div class="card stat-card">
+                    <i class="fas fa-users" style="font-size: 2.5rem; color: #667eea;"></i>
+                    <div class="stat-number" id="totalUsers">--</div>
+                    <p>Total Registered Users</p>
+                </div>
+                <div class="card stat-card">
+                    <i class="fas fa-user-check" style="font-size: 2.5rem; color: #667eea;"></i>
+                    <div class="stat-number" id="activeUsers">--</div>
+                    <p>Active Users (Last 7 Days)</p>
+                </div>
+                <div class="card stat-card">
+                    <i class="fas fa-gamepad" style="font-size: 2.5rem; color: #667eea;"></i>
+                    <div class="stat-number" id="totalGamesCompleted">--</div>
+                    <p>Games Completed</p>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="card stat-card">
+                    <i class="fas fa-tasks" style="font-size: 2rem; color: #667eea;"></i>
+                    <div class="stat-number" id="totalTasksCompleted">--</div>
+                    <p>Total Tasks Completed</p>
+                </div>
+                <div class="card stat-card">
+                    <i class="fas fa-calendar-check" style="font-size: 2rem; color: #667eea;"></i>
+                    <div class="stat-number" id="monthlyWithdrawals">--</div>
+                    <p>Withdrawals This Month</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>&copy; 2026 Earn For Earn. All rights reserved.</p>
+        <div style="margin-top: 20px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms & Conditions</a>
+            <a href="#">Contact Us</a>
+            <a href="#">FAQ</a>
+        </div>
+        <p style="margin-top: 30px; font-size: 0.85rem;">Version 3.0.0 - 4 Decimal Precision | Real USD Earnings</p>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmTdb5ejQtgYxmkfLc575HcBN8pMhrBPM",
+            authDomain: "earn-for-earn-55d3e.firebaseapp.com",
+            databaseURL: "https://earn-for-earn-55d3e-default-rtdb.firebaseio.com",
+            projectId: "earn-for-earn-55d3e",
+            storageBucket: "earn-for-earn-55d3e.firebasestorage.app",
+            messagingSenderId: "109416949734",
+            appId: "1:109416949734:web:53f52de7899d65a04c9827",
+            measurementId: "G-NNTGVVJVRE"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Function to fetch and display platform statistics
+        function loadPlatformStats() {
+            // Get total users count
+            database.ref('users').once('value', (snapshot) => {
+                const users = snapshot.val();
+                const userCount = users ? Object.keys(users).length : 0;
+                document.getElementById('totalUsers').innerHTML = userCount.toLocaleString();
+            }).catch(error => {
+                console.error('Error loading users:', error);
+                document.getElementById('totalUsers').innerHTML = 'Error';
+            });
+
+            // Calculate active users (users who logged in last 7 days)
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            
+            database.ref('users').once('value', (snapshot) => {
+                const users = snapshot.val();
+                let activeCount = 0;
+                if (users) {
+                    Object.keys(users).forEach(userId => {
+                        const userData = users[userId];
+                        if (userData && userData.lastActive) {
+                            const lastActive = new Date(userData.lastActive);
+                            if (lastActive >= sevenDaysAgo) {
+                                activeCount++;
+                            }
+                        }
+                    });
+                }
+                document.getElementById('activeUsers').innerHTML = activeCount.toLocaleString();
+            }).catch(error => {
+                console.error('Error loading active users:', error);
+                document.getElementById('activeUsers').innerHTML = 'Error';
+            });
+
+            // Calculate total games completed (approved game tasks)
+            database.ref('gameTasks').once('value', (snapshot) => {
+                const gameTasks = snapshot.val();
+                let gamesCompleted = 0;
+                if (gameTasks) {
+                    Object.keys(gameTasks).forEach(taskId => {
+                        const task = gameTasks[taskId];
+                        if (task && task.status === 'approved') {
+                            gamesCompleted++;
+                        }
+                    });
+                }
+                document.getElementById('totalGamesCompleted').innerHTML = gamesCompleted.toLocaleString();
+            }).catch(error => {
+                console.error('Error loading games completed:', error);
+                document.getElementById('totalGamesCompleted').innerHTML = 'Error';
+            });
+
+            // Calculate total tasks completed
+            database.ref('users').once('value', (snapshot) => {
+                const users = snapshot.val();
+                let tasksCount = 0;
+                if (users) {
+                    Object.keys(users).forEach(userId => {
+                        const userData = users[userId];
+                        if (userData && userData.tasksCompleted) {
+                            tasksCount += userData.tasksCompleted.length;
+                        }
+                    });
+                }
+                document.getElementById('totalTasksCompleted').innerHTML = tasksCount.toLocaleString();
+            }).catch(error => {
+                console.error('Error loading tasks completed:', error);
+                document.getElementById('totalTasksCompleted').innerHTML = 'Error';
+            });
+
+            // Calculate withdrawals this month
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            database.ref('withdrawals').once('value', (snapshot) => {
+                const withdrawals = snapshot.val();
+                let monthlyCount = 0;
+                if (withdrawals) {
+                    Object.keys(withdrawals).forEach(withdrawalId => {
+                        const withdrawal = withdrawals[withdrawalId];
+                        if (withdrawal && withdrawal.submittedAt) {
+                            const date = new Date(withdrawal.submittedAt);
+                            if (date.getMonth() === currentMonth && date.getFullYear() === currentYear) {
+                                monthlyCount++;
+                            }
+                        }
+                    });
+                }
+                document.getElementById('monthlyWithdrawals').innerHTML = monthlyCount.toLocaleString();
+            }).catch(error => {
+                console.error('Error loading withdrawals:', error);
+                document.getElementById('monthlyWithdrawals').innerHTML = 'Error';
+            });
+        }
+
+        // Load stats when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPlatformStats();
+            // Refresh stats every 30 seconds
+            setInterval(loadPlatformStats, 30000);
+        });
+    </script>
+
+</body>
+</html>
